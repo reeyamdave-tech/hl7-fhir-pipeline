@@ -20,3 +20,9 @@
 
 ## Privacy
 - Only fake (synthetic) data goes on public test servers like hapi.fhir.org, because they're public and putting real patient data there would violate HIPAA.
+
+## FHIR search results
+- A search like GET /Patient?address-state=NJ returns a Bundle.
+- "entry" holds the results on this page.
+- "link" → "next" is the URL for the next page of results.
+- "total" is how many matched in all. HAPI leaves it out by default for speed, so add &_total=accurate to get it.
