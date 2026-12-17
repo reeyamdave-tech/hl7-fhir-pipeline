@@ -1,12 +1,15 @@
-"""Convert an HL7 v2 ADT message into a FHIR R4 Patient"""
+"""Convert an HL7 v2 ADT message into a FHIR R4 Patient and Encounter"""
 from datetime import datetime 
 
-# hl7apy reads HL7, fhir.resources builds valid FHIR
+# hl7apy reads HL7, fhir.resources builds valid FHIR (R4B = the R4 version)
 from hl7apy.parser import parse_message
-from fhir.resources.patient import Patient 
+from fhir.resources.R4B.patient import Patient 
+from fhir.resources.R4B.encounter import Encounter
 
 # HL7 uses letters for sex, FHIR uses full words
 GENDER_MAP = {"F": "female", "M": "male", "O": "other", "U": "unknown"}
+# PV1-2 patient class -> FHIR visit class code
+CLASS_MAP = {"I": "IMP", "O": "AMB", "E": "EMER"}
 
 def read_message(path):
     # HL7 segments must end with \r, not a normal new line
@@ -45,9 +48,25 @@ def build_patient(msg):
         telecom=[{"system": "phone", "value": get(pid, 13)}],   # PID-13 phone
     )
 
+def build_encounter(msg, patient_id):
+    pv1 = msg.pv1
+    doctor = "Dr. " + get(pv1, 7, 3).title() + " " + get(pv1, 7, 2).title()
+    return Encounter(
+        status="in-progress",
+        class_fhir={"system": "http://terminology.hl7.org/CodeSystem/v3-ActCode",
+                    "code": CLASS_MAP.get(get(pv1, 2), "AMB")},  # PV1-2 class
+        subject={"reference": f"Patient/{patient_id}"},          # link to the patient
+        identifier=[{"value": get(pv1, 19)}],                    # PV1-19 visit number
+        location=[{"location": {"display": get(pv1, 3, 2)}}],    # PV1-3.2 room
+        participant=[{"individual": {"display": doctor}}],       # PV1-7 doctor
+    )
+
 msg = read_message("samples/adt_a01.hl7")
 patient = build_patient(msg)
+encounter = build_encounter(msg, patient.id)
 
 with open("output/patient.json", "w") as f:
     f.write(patient.model_dump_json(indent=2, exclude_none=True))
-print("Wrote output/patient.json")
+with open("output/encounter.json", "w") as f:
+    f.write(encounter.model_dump_json(indent=2, exclude_none=True))
+print("Wrote output/patient.json and output/encounter.json")
