@@ -123,3 +123,33 @@
 - LIS = Laboratory Information System
 - DICOM = the file format and standard for medical images
 - Interface engine (Mirth/OIE) = the "post office" that routes and translates messages
+
+## HL7 v2 -> FHIR mapping (Days 11-12)
+
+### PID -> Patient
+| HL7 field | Example        | FHIR Patient field    |
+|-----------|----------------|-----------------------|
+| PID-3.1   | MRN123456      | identifier.value      |
+| PID-5.1   | DOE            | name.family (Doe)     |
+| PID-5.2   | JANE           | name.given (Jane)     |
+| PID-7     | 19900215       | birthDate (1990-02-15)|
+| PID-8     | F              | gender (female)       |
+| PID-11    | 123 MAIN ST... | address               |
+| PID-13    | (732)555-0101  | telecom (phone)       |
+
+### PV1 -> Encounter
+| HL7 field | Example        | FHIR Encounter field  |
+|-----------|----------------|-----------------------|
+| PV1-2     | O              | class.code (AMB)      |
+| PV1-3.2   | XR1            | location (room)       |
+| PV1-7     | SMITH^JOHN     | participant (doctor)  |
+| PV1-19    | V0001          | identifier (visit #)  |
+
+### Code maps
+- Sex: F = female, M = male, O = other, U = unknown
+- Visit class: I = IMP (inpatient), O = AMB (outpatient), E = EMER (emergency)
+
+### Key ideas
+- FHIR stores codes, not plain words, so every system reads them the same way.
+- Encounter.subject = "Patient/mrn123456" links the visit back to the patient.
+- R4B in fhir.resources = FHIR R4, the version the HAPI server uses.
