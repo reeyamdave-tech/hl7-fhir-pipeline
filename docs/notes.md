@@ -32,3 +32,94 @@
 - | separates fields, ^ separates parts of a field.
 - ADT^A01 = patient admitted / checked in.
 - PID-3 = MRN, PID-5 = name, PID-7 = DOB, PID-8 = sex, PV1-2 = patient class (O = outpatient).
+
+## HL7 v2 EXTRA NOTES
+
+### Separators (MSH-2 = ^~\&)
+- | = new field
+- ^ = part of a field (component)
+- ~ = another copy of the field (repeat), e.g. two phone numbers
+- \ = escape character (lets you send a real | or ^ as text)
+- & = a smaller part inside a component (subcomponent)
+
+### Message types (MSH-9)
+- ADT = Admit, Discharge, Transfer (patient info and movement)
+- ORM^O01 = Order (e.g. "please do a chest X-ray")
+- ORU^R01 = Result (e.g. the radiology report or lab result)
+- SIU^S12 = Scheduling (new appointment booked)
+- MDM^T02 = Medical document (e.g. a signed report)
+- DFT^P03 = Charges sent to billing
+- VXU^V04 = Vaccination record
+- ACK = Acknowledgment ("I got your message")
+
+### Common ADT events
+- A01 = Admit (patient gets a bed)
+- A02 = Transfer (moved to another room/unit)
+- A03 = Discharge (patient leaves)
+- A04 = Register (outpatient or ER sign-in)
+- A05 = Pre-admit (scheduled for a future admit)
+- A08 = Update patient info (new address, phone, etc.)
+- A11 = Cancel admit
+- A13 = Cancel discharge
+- A40 = Merge two patient records (duplicate fix)
+
+### Segments (the lines)
+- MSH = Message header (the envelope: who, to whom, type)
+- EVN = Event (what happened and when)
+- PID = Patient ID (MRN, name, DOB, sex, address, phone)
+- NK1 = Next of kin (emergency contact)
+- PV1 = Patient visit (class, room, doctor)
+- IN1 = Insurance
+- GT1 = Guarantor (who pays the bill)
+- AL1 = Allergy
+- DG1 = Diagnosis (ICD-10 code)
+- ORC = Common order (what to do with the order)
+- OBR = Observation request (the exam or test ordered)
+- OBX = Observation result (one result value)
+- NTE = Notes and comments
+- MSA = Message acknowledgment (used in ACK)
+- ERR = Error details
+
+### ORC-1 order control codes
+- NW = New order
+- CA = Cancel order (request)
+- OC = Order canceled (confirmed)
+- XO = Change order
+- DC = Discontinue order
+- HD = Hold order
+- SC = Status changed
+
+### PV1-2 patient class
+- I = Inpatient, O = Outpatient, E = Emergency
+- P = Pre-admit, R = Recurring patient, B = Obstetrics
+
+### PID-8 sex
+- F = Female, M = Male, O = Other, U = Unknown
+
+### MSH-11 processing ID
+- P = Production (real), T = Training/Test, D = Debugging
+
+### ACK codes (MSA-1)
+- AA = Application Accept (all good)
+- AE = Application Error (problem with the data)
+- AR = Application Reject (could not process at all)
+
+### OBX result status (OBX-11)
+- P = Preliminary, F = Final, C = Corrected
+
+### Code systems and IDs
+- MRN = Medical Record Number (patient ID at one hospital)
+- NPI = National Provider Identifier (10-digit ID for every US provider)
+- CPT = procedure/exam codes (71046 = chest X-ray 2 views)
+- ICD-10 = diagnosis codes (R05 = cough)
+- SNOMED CT = clinical terms (used by Synthea/FHIR)
+- LOINC = lab test and observation codes
+- RxNorm = medication codes
+
+### Systems that send/receive messages
+- EHR = Electronic Health Record (e.g. Epic, Cerner)
+- RIS = Radiology Information System (orders and scheduling for imaging)
+- PACS = Picture Archiving and Communication System (stores the images)
+- LIS = Laboratory Information System
+- DICOM = the file format and standard for medical images
+- Interface engine (Mirth/OIE) = the "post office" that routes and translates messages
