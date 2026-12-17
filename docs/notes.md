@@ -26,3 +26,9 @@
 - "entry" holds the results on this page.
 - "link" → "next" is the URL for the next page of results.
 - "total" is how many matched in all. HAPI leaves it out by default for speed, so add &_total=accurate to get it.
+
+## HL7 v2 basics
+- A message is made of segments: MSH (header), EVN (event), PID (patient), PV1 (visit).
+- | separates fields, ^ separates parts of a field.
+- ADT^A01 = patient admitted / checked in.
+- PID-3 = MRN, PID-5 = name, PID-7 = DOB, PID-8 = sex, PV1-2 = patient class (O = outpatient).
