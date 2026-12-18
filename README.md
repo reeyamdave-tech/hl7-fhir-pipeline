@@ -14,7 +14,7 @@ A hands-on healthcare integration project that takes **HL7 v2 ADT messages**, va
 
 ## 🔄 How it works
 ```mermaid
-flowchart LR
+flowchart LD
     A[HL7 v2 file<br/>ADT A01 / A04 / A08] --> B[OIE File Reader]
     B --> C{Transformer<br/>validate + build FHIR}
     C -- invalid --> X[ERROR<br/>logged for review]
