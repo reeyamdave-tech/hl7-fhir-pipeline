@@ -79,3 +79,63 @@ Note: the Python version converts names to title case (DOE → Doe); the OIE cha
 | Python validation | `scripts/check_messages.py` | Returns an HL7 **ACK**: `AA` (accepted) or `AE` (error) |
 
 **Why the guards matter:** without them, a missing MRN was accepted by the server as a patient with id `oie-`, and month 13 silently became January of the next year. Both looked "successful." The guards turn silent bad data into visible errors an analyst can fix.
+
+## 📸 Screenshots
+**OIE Dashboard:** messages received, filtered, sent, and errored per destination
+
+![OIE dashboard](docs/images/dashboard.png)
+
+**Error log:** a bad message rejected by the validation guard, with the exact line and reason
+
+![OIE error log](docs/images/error_log.png)
+
+## 🧪 Sample input → output
+**Input** (`samples/adt_a01.hl7`):
+```
+MSH|^~\&|RIS|IMAGING_NJ|EHR|HOSPITAL|20261216143000||ADT^A01^ADT_A01|MSG00001|P|2.5
+EVN|A01|20261216143000
+PID|1||MRN123456^^^IMG^MR||DOE^JANE^A||19900215|F|||123 MAIN ST^^EDISON^NJ^08817^USA||(732)555-0101|||S
+PV1|1|O|RAD^XR1^01^EDISON_IMAGING||||1234567890^SMITH^JOHN^^^DR|||RAD|||||||||V0001
+```
+**Output** (FHIR Patient written by OIE):
+```json
+{
+  "resourceType": "Patient",
+  "id": "oie-mrn123456",
+  "identifier": [{ "system": "urn:example:mrn", "value": "MRN123456" }],
+  "name": [{ "family": "DOE", "given": ["JANE"] }],
+  "gender": "female",
+  "birthDate": "1990-02-15",
+  "address": [{ "line": ["123 MAIN ST"], "city": "EDISON", "state": "NJ", "postalCode": "08817" }],
+  "telecom": [{ "system": "phone", "value": "(732)555-0101" }]
+}
+```
+
+## ▶️ How to run it
+### Python scripts
+```
+git clone https://github.com/reeyamdave-tech/hl7-fhir-pipeline.git
+cd hl7-fhir-pipeline
+python -m venv .venv
+.venv\Scripts\activate
+pip install -r requirements.txt
+python scripts/read_hl7.py        # print key HL7 fields
+python scripts/hl7_to_fhir.py     # HL7 -> FHIR Patient JSON
+python scripts/send_to_fhir.py    # upload to the public HAPI FHIR server
+python scripts/check_messages.py  # validate samples, write HL7 ACKs
+python scripts/read_dicom.py      # read tags from a sample DICOM file
+```
+### OIE channel
+1. Install **Open Integration Engine 4.7.0** and the Administrator launcher
+2. Create folders: `C:\oie\hl7_in`, `C:\oie\hl7_out`, `C:\oie\hl7_done`, `C:\oie\fhir_out`
+3. In the Administrator: **Channels → Import Channel** → `oie/ADT_File_In.xml`
+4. **Deploy**, then copy any file from `samples/` into `C:\oie\hl7_in`
+5. Watch the **Dashboard** and check `C:\oie\fhir_out` for the FHIR JSON
+
+## 📁 Repo structure
+```
+docs/       notes, HL7/FHIR mapping, screenshots
+oie/        exported OIE channel (ADT_File_In.xml)
+samples/    HL7 test messages (valid and intentionally broken)
+scripts/    Python scripts
+```
