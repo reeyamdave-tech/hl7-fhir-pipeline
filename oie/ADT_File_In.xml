@@ -3,7 +3,7 @@
   <nextMetaDataId>4</nextMetaDataId>
   <name>ADT_File_In</name>
   <description></description>
-  <revision>4</revision>
+  <revision>9</revision>
   <sourceConnector version="4.7.0">
     <metaDataId>0</metaDataId>
     <name>sourceConnector</name>
@@ -89,6 +89,19 @@ var genderMap = { &quot;F&quot;: &quot;female&quot;, &quot;M&quot;: &quot;male&q
 
 // msg = the HL7 message. OIE turns it into a tree you can walk.
 var pid = msg[&apos;PID&apos;];
+var mrn = pid[&apos;PID.3&apos;][&apos;PID.3.1&apos;].toString();
+if (mrn == &apos;&apos;) {
+  throw &apos;Missing MRN in PID-3, message rejected&apos;;
+}
+// Guard: birth date must be a real date
+var dob = pid[&apos;PID.7&apos;][&apos;PID.7.1&apos;].toString();
+var sdf = new java.text.SimpleDateFormat(&apos;yyyyMMdd&apos;);
+sdf.setLenient(false);   // strict: no month 13, no Feb 30
+try {
+  sdf.parse(dob);
+} catch (e) {
+  throw &apos;Invalid birth date in PID-7: &apos; + dob + &apos;, message rejected&apos;;
+}
 
 var patient = {
   resourceType: &quot;Patient&quot;,
@@ -658,10 +671,10 @@ return eventType == &apos;A01&apos; || eventType == &apos;A04&apos;;</script>
       <properties class="com.mirth.connect.connectors.http.HttpDispatcherProperties" version="4.7.0">
         <pluginProperties/>
         <destinationConnectorProperties version="4.7.0">
-          <queueEnabled>false</queueEnabled>
-          <sendFirst>false</sendFirst>
+          <queueEnabled>true</queueEnabled>
+          <sendFirst>true</sendFirst>
           <retryIntervalMillis>10000</retryIntervalMillis>
-          <regenerateTemplate>false</regenerateTemplate>
+          <regenerateTemplate>true</regenerateTemplate>
           <retryCount>0</retryCount>
           <rotate>false</rotate>
           <includeFilterTransformer>false</includeFilterTransformer>
@@ -939,7 +952,7 @@ return;</undeployScript>
     <metadata>
       <enabled>true</enabled>
       <lastModified>
-        <time>1797539658811</time>
+        <time>1797620279933</time>
         <timezone>America/New_York</timezone>
       </lastModified>
       <pruningSettings>
@@ -948,5 +961,6 @@ return;</undeployScript>
       </pruningSettings>
       <userId>1</userId>
     </metadata>
+    <channelTags/>
   </exportData>
 </channel>
