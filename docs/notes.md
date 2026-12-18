@@ -152,4 +152,4 @@
 ### Key ideas
 - FHIR stores codes, not plain words, so every system reads them the same way.
 - Encounter.subject = "Patient/mrn123456" links the visit back to the patient.
-- R4B in fhir.resources = FHIR R4, the version the HAPI server uses.
+- R4B in fhir.resources is a minor update to R4; for Patient and Encounter it matches what the HAPI R4 server accepts.
